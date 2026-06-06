@@ -1,0 +1,36 @@
+{
+    "family": "lifelink-ai-backend",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": ["FARGATE"],
+    "cpu": "512",
+    "memory": "1024",
+    "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
+    "containerDefinitions": [
+      {
+        "name": "lifelink-backend",
+        "image": "ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/lifelink-ai-backend:latest",
+        "portMappings": [{"containerPort": 8000, "protocol": "tcp"}],
+        "environment": [
+          {"name": "APP_ENV",        "value": "production"},
+          {"name": "BEDROCK_REGION", "value": "us-east-1"}
+        ],
+        "secrets": [
+          {"name": "SECRET_KEY",    "valueFrom": "arn:aws:secretsmanager:ap-south-1:ACCOUNT_ID:secret:lifelink/prod/secrets:SECRET_KEY::"},
+          {"name": "DATABASE_URL",  "valueFrom": "arn:aws:secretsmanager:ap-south-1:ACCOUNT_ID:secret:lifelink/prod/secrets:DATABASE_URL::"},
+          {"name": "REDIS_URL",     "valueFrom": "arn:aws:secretsmanager:ap-south-1:ACCOUNT_ID:secret:lifelink/prod/secrets:REDIS_URL::"}
+        ],
+        "logConfiguration": {
+          "logDriver": "awslogs",
+          "options": {
+            "awslogs-group":         "/ecs/lifelink-ai",
+            "awslogs-region":        "ap-south-1",
+            "awslogs-stream-prefix": "backend"
+          }
+        },
+        "healthCheck": {
+          "command": ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"],
+          "interval": 30, "timeout": 5, "retries": 3
+        }
+      }
+    ]
+  }

@@ -1,0 +1,21 @@
+{
+    "models": {
+      "primary":  "anthropic.claude-3-5-sonnet-20241022-v2:0",
+      "fallback": "anthropic.claude-3-haiku-20240307-v1:0"
+    },
+    "region": "us-east-1",
+    "knowledge_base": {
+      "name":        "lifelink-blood-donation-kb",
+      "description": "Blood donation guidelines, NBTC rules, Thalassemia care FAQs",
+      "data_sources": [
+        "s3://lifelink-ai-kb/nbtc-guidelines.pdf",
+        "s3://lifelink-ai-kb/blood-donation-faq.pdf",
+        "s3://lifelink-ai-kb/thalassemia-care.pdf"
+      ],
+      "embedding_model": "amazon.titan-embed-text-v1"
+    },
+    "inference_config": {
+      "maxTokens":   1024,
+      "temperature": 0.7
+    }
+  }
